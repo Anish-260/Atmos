@@ -7,7 +7,6 @@ from django.urls import reverse
 
 from . import preferences
 from .config import settings
-settings.MAP_LAYERS['pressure_new'] = 'Pressure'
 from .exceptions import CityValidationError, WeatherAPIError
 from .utils import normalize_city, normalize_unit, unit_labels
 from .services.dashboard_service import build_weather_dashboard

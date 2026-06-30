@@ -48,6 +48,7 @@ class Settings:
     MAP_LAYERS: Dict[str, str] = {
         'clouds_new': 'Clouds',
         'precipitation_new': 'Precipitation',
+        'pressure_new': 'Pressure',
         'temp_new': 'Temperature',
         'wind_new': 'Wind',
     }
