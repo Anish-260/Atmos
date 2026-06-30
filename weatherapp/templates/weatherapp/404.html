@@ -1,0 +1,21 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found - Atmos</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="error-panel" role="alert">
+      <p class="eyebrow">404</p>
+      <h1>Page not found</h1>
+      <p>The weather dashboard could not find that page.</p>
+      <a class="btn primary" href="/">Return to dashboard</a>
+    </section>
+  </main>
+</body>
+</html>

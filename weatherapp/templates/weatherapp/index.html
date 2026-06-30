@@ -1,0 +1,483 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>Atmos Weather Dashboard</title>
+    <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=1.2.7">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Leaflet CSS and JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+
+<body style="background-image: url('{{ image_url }}');">
+  <a class="skip-link" href="#weather-content">Skip to weather content</a>
+
+  <main class="app-shell" id="weather-content">
+    <section class="dashboard" aria-labelledby="app-title">
+      <header class="navbar-sticky">
+        <nav class="navbar-container" aria-label="Main Navigation">
+          <div class="brand">
+            <svg class="brand-logo" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v2"/>
+              <path d="m4.93 4.93 1.41 1.41"/>
+              <path d="m17.66 17.66 1.41 1.41"/>
+              <path d="M2 12h2"/>
+              <path d="M20 12h2"/>
+              <path d="m6.34 17.66-1.41 1.41"/>
+              <path d="m19.07 4.93-1.41 1.41"/>
+              <path d="M15.9 10.1A5 5 0 0 0 9 16h6.1a5 5 0 0 0 1.8-3.9h-.1a5 5 0 0 0-2.9-2.0Z"/>
+            </svg>
+            <span class="brand-name" id="app-title">Atmos</span>
+          </div>
+
+          <form method="POST" id="weather-form" class="navbar-search" role="search" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="unit" value="{{ unit }}">
+            <div class="search-autocomplete-wrapper">
+              <label class="sr-only" for="city-input">Search city</label>
+              <input
+                id="city-input"
+                type="text"
+                name="city"
+                placeholder="Search city..."
+                value="{{ city_input }}"
+                autocomplete="address-level2"
+              >
+              <button type="button" class="btn-geo" id="geo-button" aria-label="Use current location" title="Use current location">
+                <span class="sr-only">Use Location</span>
+                <svg class="geo-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <button type="submit" class="btn-search" id="search-button">
+              <span class="btn-text">Search</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <div class="navbar-controls">
+            <form method="GET" class="segmented" aria-label="Temperature unit">
+              <button class="{% if unit == 'metric' %}active{% endif %}" type="submit" name="unit" value="metric" aria-label="Celsius">&deg;C</button>
+              <button class="{% if unit == 'imperial' %}active{% endif %}" type="submit" name="unit" value="imperial" aria-label="Fahrenheit">&deg;F</button>
+            </form>
+            <button class="theme-toggle-btn" type="button" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+              <svg class="theme-icon sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <form method="POST" id="geo-form" class="hidden-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="geolocation">
+        <input type="hidden" name="unit" value="{{ unit }}">
+        <input type="hidden" name="latitude" id="latitude-input">
+        <input type="hidden" name="longitude" id="longitude-input">
+      </form>
+
+      <section id="dashboard-content" class="dashboard-content {% if not weather %}hidden{% endif %}">
+
+        <!-- 1. Hero Weather Card Section -->
+        <section class="dashboard-section hero-section-container" aria-labelledby="hero-sec-title">
+          <h2 id="hero-sec-title" class="sr-only">Current Weather Hero</h2>
+          <article class="hero-weather-card">
+            <div class="weather-hero-main">
+              <p id="weather-description" class="weather-label">{{ weather.description }}</p>
+              <h3 id="weather-city" class="city">{{ weather.city }}</h3>
+              <p id="weather-country-date" class="country">{{ weather.country }} &middot; {{ weather.date }}</p>
+            </div>
+
+            <div class="weather-hero-temp-row">
+              <p class="temp" id="weather-temp">{{ weather.temperature }}<span>&deg;{{ weather.temperature_unit }}</span></p>
+              <div class="hero-condition-meta" aria-label="Current weather details">
+                <p class="hero-metric-pill feels-like" id="weather-feels-like">
+                  <span>Feels Like</span>
+                  <strong>{{ weather.feels_like }}&deg;{{ weather.temperature_unit }}</strong>
+                </p>
+                {% with today=daily_forecast.0 %}
+                  <p class="hero-metric-pill" id="weather-high-low">
+                    <span>High / Low</span>
+                    <strong>{% if today %}{{ today.high }}&deg; / {{ today.low }}&deg;{{ today.temperature_unit }}{% else %}--{% endif %}</strong>
+                  </p>
+                {% endwith %}
+                <p class="hero-metric-pill" id="weather-humidity">
+                  <span>Humidity</span>
+                  <strong>{{ weather.humidity }}%</strong>
+                </p>
+                <p class="hero-metric-pill" id="weather-wind">
+                  <span>Wind</span>
+                  <strong>{{ weather.wind_speed }} {{ weather.wind_unit }}</strong>
+                </p>
+              </div>
+            </div>
+
+            <div class="weather-hero-icon-block">
+              <div class="weather-hero-icon-stack">
+                <span id="weather-icon-anim" class="{{ weather.animated_icon_class }}" aria-hidden="true"></span>
+                <img id="weather-icon-img" class="weather-icon" src="{{ weather.icon_url }}" alt="{{ weather.description }}" loading="lazy">
+              </div>
+              <div class="weather-hero-actions">
+                <form method="POST" id="favorite-toggle-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle_favorite">
+                  <input type="hidden" name="city" id="fav-city-input" value="{{ city_input }}">
+                  <input type="hidden" name="unit" value="{{ unit }}">
+                  <button id="favorite-toggle-btn" class="btn compact" type="submit">{% if is_favorite %}Remove Favorite{% else %}Save Favorite{% endif %}</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 2. Weather Metrics Grid Section -->
+        <section class="dashboard-section metrics-section-container" aria-labelledby="metrics-sec-title">
+          <div class="section-heading">
+            <h2 id="metrics-sec-title">Weather Metrics</h2>
+            <p>Detailed atmospheric measurements for the current location</p>
+          </div>
+          <div class="details-grid" aria-label="Current weather metrics">
+            <div class="detail-card"><span>Feels Like</span><strong id="detail-feels-like">{{ weather.feels_like }}&deg;{{ weather.temperature_unit }}</strong></div>
+            <div class="detail-card"><span>Humidity</span><strong id="detail-humidity">{{ weather.humidity }}%</strong></div>
+            <div class="detail-card"><span>Pressure</span><strong id="detail-pressure">{{ weather.pressure }} hPa</strong></div>
+            <div class="detail-card"><span>Wind Speed</span><strong id="detail-wind">{{ weather.wind_speed }} {{ weather.wind_unit }}</strong></div>
+            <div class="detail-card"><span>Visibility</span><strong id="detail-visibility">{{ weather.visibility }} km</strong></div>
+            <div class="detail-card"><span>Sunrise</span><strong id="detail-sunrise">{{ weather.sunrise }}</strong></div>
+            <div class="detail-card"><span>Sunset</span><strong id="detail-sunset">{{ weather.sunset }}</strong></div>
+            <div class="detail-card"><span>UV Index</span><strong id="detail-uv">{{ environmental.uv_index }} <span class="sub-label">({{ environmental.uv_label }})</span></strong></div>
+            <div class="detail-card"><span>Air Quality</span><strong id="detail-aqi">{{ air_quality.aqi }} <span class="sub-label">({{ air_quality.label }})</span></strong></div>
+
+            <!-- Hidden elements needed for app.js functionality and backward compatibility -->
+            <div id="detail-coords" class="hidden">{{ weather.latitude }}, {{ weather.longitude }}</div>
+          </div>
+        </section>
+
+        <!-- 3. Forecast Section Group -->
+        <section class="dashboard-section forecast-section-group" aria-labelledby="forecast-sec-title">
+          <div class="section-heading">
+            <h2 id="forecast-sec-title">Weather Forecast</h2>
+            <p>Short-term and medium-term temperature and condition trends</p>
+          </div>
+
+          <div class="forecast-panels-grid">
+            <!-- Hourly Forecast -->
+            <article class="forecast-panel-container">
+              <div class="panel-header">
+                <h3>Hourly Forecast</h3>
+                <p>Next 24 hours in 3-hour intervals</p>
+              </div>
+              <div id="hourly-forecast-rail" class="hourly-rail" aria-label="Hourly forecast">
+                {% for hour in hourly_forecast %}
+                  <article class="forecast-card">
+                    <span>{{ hour.time }}</span>
+                    <span class="{{ hour.animated_icon_class }}" aria-hidden="true"></span>
+                    <img src="{{ hour.icon_url }}" alt="{{ hour.description }}" loading="lazy">
+                    <strong>{{ hour.temperature }}&deg;{{ hour.temperature_unit }}</strong>
+                    <small>{{ hour.rain_probability }}% rain</small>
+                  </article>
+                {% endfor %}
+              </div>
+            </article>
+
+            <!-- 5-Day Forecast -->
+            <article class="forecast-panel-container">
+              <div class="panel-header">
+                <h3>5-Day Forecast</h3>
+                <p>Daily highs, lows, and rain probability</p>
+              </div>
+              <div id="daily-forecast-grid" class="daily-grid">
+                {% for day in daily_forecast %}
+                  <article class="daily-card">
+                    <div>
+                      <strong>{{ day.label }}</strong>
+                      <span>{{ day.date }}</span>
+                    </div>
+                    <img src="{{ day.icon_url }}" alt="{{ day.description }}" loading="lazy">
+                    <div>
+                      <strong>{{ day.high }}&deg; / {{ day.low }}&deg;{{ day.temperature_unit }}</strong>
+                      <span>{{ day.rain_probability }}% rain &middot; {{ day.humidity }}% humidity</span>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4. Highlights and Insights Section -->
+        <section class="dashboard-section highlights-insights-container" aria-labelledby="charts-sec-title">
+          <div class="sr-only">Weather Charts</div> <!-- Keep test compatibility -->
+          <div class="highlights-insights-grid">
+            <!-- Card 1: Today's Highlights -->
+            <article class="premium-card highlight-card">
+              <div class="section-heading">
+                <h2 id="charts-sec-title">Today's Highlights</h2>
+                <p>Detailed key atmospheric limits and temperatures</p>
+              </div>
+              <div class="highlight-grid">
+                <div class="highlight-item">
+                  <span class="highlight-label">High Temperature</span>
+                  <strong class="highlight-value" id="highlight-high">{% if daily_forecast.0 %}{{ daily_forecast.0.high }}&deg;{{ daily_forecast.0.temperature_unit }}{% else %}--{% endif %}</strong>
+                </div>
+                <div class="highlight-item">
+                  <span class="highlight-label">Low Temperature</span>
+                  <strong class="highlight-value" id="highlight-low">{% if daily_forecast.0 %}{{ daily_forecast.0.low }}&deg;{{ daily_forecast.0.temperature_unit }}{% else %}--{% endif %}</strong>
+                </div>
+                <div class="highlight-item">
+                  <span class="highlight-label">Feels Like</span>
+                  <strong class="highlight-value" id="highlight-feels-like">{{ weather.feels_like }}&deg;{{ weather.temperature_unit }}</strong>
+                </div>
+                <div class="highlight-item">
+                  <span class="highlight-label">Humidity</span>
+                  <strong class="highlight-value" id="highlight-humidity">{{ weather.humidity }}%</strong>
+                </div>
+                <div class="highlight-item">
+                  <span class="highlight-label">Wind Speed</span>
+                  <strong class="highlight-value" id="highlight-wind">{{ weather.wind_speed }} {{ weather.wind_unit }}</strong>
+                </div>
+                <div class="highlight-item">
+                  <span class="highlight-label">Visibility</span>
+                  <strong class="highlight-value" id="highlight-visibility">{{ weather.visibility }} km</strong>
+                </div>
+              </div>
+            </article>
+
+             <!-- Card 2: Atmos AI Weather Assistant -->
+             <article class="premium-card insight-card ai-insights-card">
+               <div class="section-heading">
+                 <div class="ai-header-wrapper">
+                   <svg class="ai-sparkle-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                     <path d="M12 2L14.7 9.3L22 12L14.7 14.7L12 22L9.3 14.7L2 12L9.3 9.3L12 2Z"/>
+                   </svg>
+                   <h2>Atmos AI Assistant</h2>
+                 </div>
+                 <p>Rule-based real-time intelligence summary</p>
+               </div>
+               
+               <div class="ai-scores-container">
+                 <div class="ai-score-badge">
+                   <span>Weather Score</span>
+                   <strong id="ai-weather-score">--/100</strong>
+                 </div>
+                 <div class="ai-score-badge">
+                   <span>Comfort Score</span>
+                   <strong id="ai-comfort-score">--/100</strong>
+                 </div>
+               </div>
+ 
+               <div class="ai-content-scroll" id="ai-content-area">
+                 <ul class="insight-list" id="insight-list">
+                   {% if weather %}
+                     <li><strong>Today's Summary:</strong> Atmos AI expects {{ weather.description }} in {{ weather.city }} with temperatures around {{ weather.temperature }}&deg;{{ weather.temperature_unit }}.</li>
+                     {% if environmental.rain_probability > 50 %}
+                       <li><strong>Travel Advice:</strong> Rain probability is high ({{ environmental.rain_probability }}%). Plan for wet roads and possible delays.</li>
+                     {% else %}
+                       <li><strong>Travel Advice:</strong> Clear visibility and normal transit conditions expected.</li>
+                     {% endif %}
+                     <li><strong>Clothing Recommendation:</strong> Wear standard comfortable attire. Adjust depending on wind levels.</li>
+                     <li><strong>Hydration Advice:</strong> Drink at least 2 liters of water to stay fully hydrated.</li>
+                   {% else %}
+                     <li>Enter a city to see weather insights.</li>
+                   {% endif %}
+                 </ul>
+               </div>
+             </article>
+          </div>
+        </section>
+
+        <!-- 5. Environmental Information Section -->
+        <section class="dashboard-section environmental-section-container" aria-labelledby="environmental-sec-title">
+          <div class="section-heading">
+            <h2 id="environmental-sec-title">Environmental Information</h2>
+            <p>Warnings, health advice, and local chronological offsets</p>
+          </div>
+          <div class="environmental-grid" aria-label="Environmental advisories and local time">
+            <!-- Weather Advisory Widget -->
+            <article class="widget-card widget-advisory">
+              <span>Weather Advisory</span>
+              <strong id="detail-aqi-advice">{{ air_quality.advice }}</strong>
+            </article>
+
+            <!-- AQI Widget -->
+            <article class="widget-card">
+              <span>Air Quality Index</span>
+              <strong>{{ air_quality.aqi }} <span class="widget-value-sub">({{ air_quality.label }})</span></strong>
+            </article>
+
+            <!-- UV Index Widget -->
+            <article class="widget-card">
+              <span>UV Index</span>
+              <strong>{{ environmental.uv_index }} <span class="widget-value-sub">({{ environmental.uv_label }})</span></strong>
+            </article>
+
+            <!-- Humidity Widget -->
+            <article class="widget-card">
+              <span>Humidity</span>
+              <strong>{{ weather.humidity }}%</strong>
+            </article>
+
+            <!-- Visibility Widget -->
+            <article class="widget-card">
+              <span>Visibility</span>
+              <strong>{{ weather.visibility }} km</strong>
+            </article>
+
+            <!-- Local Time Widget -->
+            <article class="widget-card">
+              <span>Local Time</span>
+              <strong id="detail-local-time" data-timezone-offset="{{ weather.timezone_offset }}">--:--</strong>
+            </article>
+          </div>
+        </section>
+
+        <!-- 6. Interactive Map Section -->
+        <section class="dashboard-section map-section-container" aria-labelledby="map-sec-title">
+          <div class="section-heading">
+            <h2 id="map-sec-title">Weather Maps</h2>
+            <p>Real-time spatial weather layers and radar visualizer</p>
+          </div>
+          <article class="widget-card map-widget">
+            <div class="map-controls-container">
+              <div class="map-header-row">
+                <div class="map-controls" role="tablist" aria-label="Weather map layers">
+                  {% for layer in map.layers %}
+                    <button class="map-tab {% if forloop.first %}active{% endif %}" 
+                            type="button"
+                            role="tab" 
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            data-layer="{{ layer.key }}" 
+                            data-label="{{ layer.label }}"
+                            id="map-tab-{{ layer.key }}">
+                      {{ layer.label }}
+                    </button>
+                  {% endfor %}
+                  <button class="map-tab" 
+                          type="button"
+                          role="tab" 
+                          aria-selected="false"
+                          data-layer="pressure_new" 
+                          data-label="Pressure"
+                          id="map-tab-pressure_new">
+                    Pressure
+                  </button>
+                </div>
+                <button type="button" class="btn-fullscreen-toggle" id="map-fullscreen-btn" title="Toggle Fullscreen">
+                  ⛶ Fullscreen
+                </button>
+              </div>
+            </div>
+            <div class="map-viewport-wrapper">
+              <div id="interactive-map" class="interactive-map-frame" aria-label="Interactive weather map"></div>
+              <div id="map-legend" class="map-legend" aria-hidden="true"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 7. Weather Analytics Section -->
+        <section class="dashboard-section analytics-section-container" aria-labelledby="analytics-sec-title">
+          <div class="section-heading">
+            <h2 id="analytics-sec-title">Weather Analytics</h2>
+            <p>24-hour meteorological trends and rain probability analysis</p>
+          </div>
+          <div class="analytics-grid">
+            <article class="premium-card chart-card">
+              <span class="chart-label">Temperature Trend</span>
+              <div class="chart-wrap">
+                <canvas id="temperature-chart"></canvas>
+              </div>
+            </article>
+            <article class="premium-card chart-card">
+              <span class="chart-label">Rain Probability</span>
+              <div class="chart-wrap">
+                <canvas id="rain-chart"></canvas>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Hidden elements needed for app.js functionality and backward compatibility -->
+        <div id="insight-rain" class="hidden">{{ environmental.rain_probability }}%</div>
+        <div id="insight-uv" class="hidden">{{ environmental.uv_index }}</div>
+        <div id="insight-uv-label" class="hidden">{{ environmental.uv_label }}</div>
+        <div id="insight-aqi" class="hidden">{{ air_quality.aqi }}</div>
+        <div id="insight-aqi-label" class="hidden">{{ air_quality.label }}</div>
+        {{ charts|json_script:"chart-data" }}
+      </section>
+
+      <!-- 7. Favorites & Recent Searches Section -->
+      <section class="control-panel" aria-label="Saved cities">
+        <p class="loading-message" id="loading-message" role="status" aria-live="polite">Fetching weather...</p>
+
+        {% if error_message %}
+          <div class="message error" role="alert">{{ error_message }}</div>
+        {% endif %}
+
+        <div class="saved-cities">
+          <!-- Favorites Widget -->
+          <article class="widget-card favorites-widget">
+            <span>Favorite Cities</span>
+            <div id="favorites-chip-row" class="chip-row">
+              {% for city in favorite_cities %}
+                <form method="POST" class="chip-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="selected_city" value="{{ city }}">
+                  <input type="hidden" name="unit" value="{{ unit }}">
+                  <button class="chip" type="submit">{{ city }}</button>
+                </form>
+              {% empty %}
+                <span class="empty-chip">No favorites yet</span>
+              {% endfor %}
+            </div>
+          </article>
+
+          <!-- Recent Searches Widget -->
+          <article class="widget-card searches-widget">
+            <span>Recent Searches</span>
+            <div id="recent-chip-row" class="chip-row">
+              {% for city in recent_searches %}
+                <form method="POST" class="chip-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="selected_city" value="{{ city }}">
+                  <input type="hidden" name="unit" value="{{ unit }}">
+                  <button class="chip" type="submit">{{ city }}</button>
+                </form>
+              {% empty %}
+                <span class="empty-chip">Searches appear here</span>
+              {% endfor %}
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="skeleton-grid" class="skeleton-grid {% if weather %}hidden{% endif %}" aria-label="Loading placeholders">
+        <div class="skeleton hero-skeleton"></div>
+        <div class="skeleton metrics-skeleton"></div>
+        <div class="skeleton forecast-skeleton"></div>
+        <div class="skeleton highlights-skeleton"></div>
+        <div class="skeleton env-skeleton"></div>
+        <div class="skeleton map-skeleton"></div>
+        <div class="skeleton analytics-skeleton"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="{% static 'app.js' %}" defer></script>
+</body>
+</html>

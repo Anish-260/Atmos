@@ -1,0 +1,21 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline - Atmos</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="empty-panel">
+      <p class="eyebrow">Offline mode</p>
+      <h1>Weather is temporarily cached</h1>
+      <p>You are offline. Reconnect to refresh live weather, forecasts, maps, AQI, and UV data.</p>
+      <a class="btn primary" href="/">Open cached dashboard</a>
+    </section>
+  </main>
+</body>
+</html>

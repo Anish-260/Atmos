@@ -1,0 +1,21 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server Error - Atmos</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="error-panel" role="alert">
+      <p class="eyebrow">500</p>
+      <h1>Weather service interrupted</h1>
+      <p>Something went wrong while preparing the dashboard. Please try again in a moment.</p>
+      <a class="btn primary" href="/">Retry dashboard</a>
+    </section>
+  </main>
+</body>
+</html>
