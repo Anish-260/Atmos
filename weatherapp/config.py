@@ -34,6 +34,7 @@ class Settings:
     OPENWEATHERMAP_FORECAST_URL: str = 'https://api.openweathermap.org/data/2.5/forecast'
     OPENWEATHERMAP_AIR_URL: str = 'https://api.openweathermap.org/data/2.5/air_pollution'
     OPENWEATHERMAP_TILE_URL: str = 'https://tile.openweathermap.org/map/{layer}/{z}/{x}/{y}.png'
+    OPENWEATHERMAP_GEO_URL: str = 'https://api.openweathermap.org/geo/1.0/direct'
     OPEN_METEO_URL: str = 'https://api.open-meteo.com/v1/forecast'
     PIXABAY_URL: str = 'https://pixabay.com/api/'
     

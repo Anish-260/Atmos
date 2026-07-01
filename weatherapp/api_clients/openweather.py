@@ -94,3 +94,10 @@ def fetch_map_tile_raw(layer: str, z: int, x: int, y: int) -> Tuple[bytes, str]:
 
     content_type = response.headers.get('Content-Type', 'image/png')
     return response.content, content_type
+
+
+def fetch_city_suggestions(query: str, limit: int = 8) -> list:
+    """Fetch city suggestions matching a search query from Geocoding API."""
+    params = {'q': query, 'limit': limit, 'appid': api_key()}
+    url = getattr(settings, 'OPENWEATHERMAP_GEO_URL', 'https://api.openweathermap.org/geo/1.0/direct')
+    return request_json(url, params, 'OpenWeatherMap geocoding autocomplete')

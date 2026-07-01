@@ -1033,6 +1033,239 @@
     });
   }
 
+  // --- City Autocomplete Logic ---
+  const cityInput = document.getElementById('city-input');
+  const autocompleteList = document.getElementById('autocomplete-list');
+  
+  if (cityInput && autocompleteList) {
+    let debounceTimer = null;
+    let abortController = null;
+    let lastQuery = '';
+    const queryCache = {};
+    let highlightedIndex = -1;
+
+    function getItems() {
+      return autocompleteList.querySelectorAll('.autocomplete-item');
+    }
+
+    function highlightItem(index) {
+      const items = getItems();
+      items.forEach((item, idx) => {
+        if (idx === index) {
+          item.classList.add('highlighted');
+          item.setAttribute('aria-selected', 'true');
+          cityInput.setAttribute('aria-activedescendant', item.id);
+          item.scrollIntoView({ block: 'nearest' });
+        } else {
+          item.classList.remove('highlighted');
+          item.setAttribute('aria-selected', 'false');
+        }
+      });
+      highlightedIndex = index;
+    }
+
+    function selectItem(item) {
+      const searchValue = item.getAttribute('data-search-value');
+      if (searchValue) {
+        cityInput.value = searchValue;
+        hideDropdown();
+        fetchWeatherData({ city: searchValue, unit: currentUnit });
+      }
+    }
+
+    function showDropdown() {
+      autocompleteList.classList.add('show');
+      autocompleteList.setAttribute('aria-expanded', 'true');
+    }
+
+    function hideDropdown() {
+      autocompleteList.classList.remove('show');
+      autocompleteList.setAttribute('aria-expanded', 'false');
+      cityInput.removeAttribute('aria-activedescendant');
+      highlightedIndex = -1;
+    }
+
+    function renderSuggestions(suggestions) {
+      autocompleteList.innerHTML = '';
+      if (!suggestions || suggestions.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'autocomplete-message';
+        li.textContent = 'No cities found.';
+        autocompleteList.appendChild(li);
+        showDropdown();
+        return;
+      }
+
+      suggestions.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = 'autocomplete-item';
+        li.setAttribute('role', 'option');
+        li.setAttribute('id', `autocomplete-opt-${index}`);
+        li.setAttribute('data-search-value', item.search_name);
+        
+        li.innerHTML = `
+          <span class="pin-icon" aria-hidden="true">📍</span>
+          <div class="suggestion-details">
+            <span class="suggestion-city">${item.city}</span>
+            <span class="suggestion-region">${item.region}</span>
+          </div>
+        `;
+        
+        li.addEventListener('click', function () {
+          selectItem(li);
+        });
+
+        li.addEventListener('touchstart', function () {
+          selectItem(li);
+        }, { passive: true });
+
+        autocompleteList.appendChild(li);
+      });
+
+      highlightedIndex = -1;
+      showDropdown();
+    }
+
+    function fetchSuggestions(query) {
+      const trimmedQuery = query.trim();
+      
+      if (trimmedQuery.length < 1) {
+        hideDropdown();
+        return;
+      }
+
+      if (trimmedQuery === lastQuery) {
+        return;
+      }
+      lastQuery = trimmedQuery;
+
+      if (abortController) {
+        abortController.abort();
+      }
+
+      if (queryCache[trimmedQuery]) {
+        renderSuggestions(queryCache[trimmedQuery]);
+        return;
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
+      fetch(`/autocomplete/?q=${encodeURIComponent(trimmedQuery)}`, { signal })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('API failed');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.error) {
+            renderError(data.error);
+          } else {
+            queryCache[trimmedQuery] = data;
+            renderSuggestions(data);
+          }
+        })
+        .catch(err => {
+          if (err.name === 'AbortError') {
+            return;
+          }
+          renderError('Unable to fetch suggestions.');
+        });
+    }
+
+    function renderError(message) {
+      autocompleteList.innerHTML = '';
+      const li = document.createElement('li');
+      li.className = 'autocomplete-message';
+      li.textContent = message;
+      autocompleteList.appendChild(li);
+      showDropdown();
+    }
+
+    cityInput.addEventListener('input', function () {
+      const val = cityInput.value;
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
+      debounceTimer = setTimeout(() => {
+        fetchSuggestions(val);
+      }, 250);
+    });
+
+    cityInput.addEventListener('keydown', function (e) {
+      const items = getItems();
+      if (!autocompleteList.classList.contains('show') || items.length === 0) {
+        if (e.key === 'ArrowDown' && cityInput.value.trim().length >= 1) {
+          fetchSuggestions(cityInput.value);
+        }
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          let nextIdx = highlightedIndex + 1;
+          if (nextIdx >= items.length) {
+            nextIdx = 0;
+          }
+          highlightItem(nextIdx);
+          break;
+
+        case 'ArrowUp':
+          e.preventDefault();
+          let prevIdx = highlightedIndex - 1;
+          if (prevIdx < 0) {
+            prevIdx = items.length - 1;
+          }
+          highlightItem(prevIdx);
+          break;
+
+        case 'Enter':
+          if (highlightedIndex >= 0 && highlightedIndex < items.length) {
+            e.preventDefault();
+            selectItem(items[highlightedIndex]);
+          }
+          break;
+
+        case 'Tab':
+          if (items.length > 0 && !items[0].classList.contains('autocomplete-message')) {
+            e.preventDefault();
+            const idx = highlightedIndex >= 0 ? highlightedIndex : 0;
+            selectItem(items[idx]);
+          }
+          break;
+
+        case 'Escape':
+          e.preventDefault();
+          hideDropdown();
+          break;
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target !== cityInput && !autocompleteList.contains(e.target)) {
+        hideDropdown();
+      }
+    });
+
+    cityInput.addEventListener('focus', function () {
+      if (cityInput.value.trim().length >= 1) {
+        const items = getItems();
+        if (items.length > 0) {
+          showDropdown();
+        } else {
+          fetchSuggestions(cityInput.value);
+        }
+      }
+    });
+
+    cityInput.setAttribute('role', 'combobox');
+    cityInput.setAttribute('aria-autocomplete', 'list');
+    cityInput.setAttribute('aria-expanded', 'false');
+    cityInput.setAttribute('aria-owns', 'autocomplete-list');
+  }
+
   window.addEventListener('popstate', function (e) {
     if (e.state && e.state.city) {
       fetchWeatherData({ city: e.state.city, unit: e.state.unit });

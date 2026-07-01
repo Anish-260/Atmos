@@ -359,3 +359,81 @@ class WeatherAppTests(TestCase):
         # Test serialization of date strings (should not raise json format error)
         self.assertTrue(isinstance(data['weather']['date'], str))
 
+
+class AutocompleteTests(TestCase):
+    @patch('weatherapp.views.CITIES_DB', [])
+    @patch('weatherapp.api_clients.openweather.fetch_city_suggestions')
+    def test_autocomplete_success(self, mock_fetch):
+        mock_fetch.return_value = [
+            {'name': 'Kolkata', 'state': 'West Bengal', 'country': 'IN'},
+            {'name': 'Kanpur', 'state': 'Uttar Pradesh', 'country': 'IN'},
+        ]
+        
+        response = self.client.get('/autocomplete/', {'q': 'Kol'}, HTTP_HOST='127.0.0.1')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['content-type'], 'application/json')
+        
+        data = response.json()
+        self.assertEqual(len(data), 2)
+        self.assertEqual(data[0]['city'], 'Kolkata')
+        self.assertEqual(data[0]['region'], 'West Bengal, India')
+        self.assertEqual(data[0]['search_name'], 'Kolkata,IN')
+        self.assertEqual(data[1]['city'], 'Kanpur')
+        self.assertEqual(data[1]['region'], 'Uttar Pradesh, India')
+        self.assertEqual(data[1]['search_name'], 'Kanpur,IN')
+
+    def test_autocomplete_query_too_short(self):
+        response = self.client.get('/autocomplete/', {'q': ''}, HTTP_HOST='127.0.0.1')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data, [])
+
+    @patch('weatherapp.views.CITIES_DB', [
+        {'name': 'Kolkata', 'state': 'West Bengal', 'country': 'IN', 'pop': 98},
+        {'name': 'Kanpur', 'state': 'Uttar Pradesh', 'country': 'IN', 'pop': 89},
+    ])
+    def test_autocomplete_one_character_query(self):
+        response = self.client.get('/autocomplete/', {'q': 'K'}, HTTP_HOST='127.0.0.1')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data), 2)
+        self.assertEqual(data[0]['city'], 'Kolkata')
+        self.assertEqual(data[1]['city'], 'Kanpur')
+
+    @patch('weatherapp.views.CITIES_DB', [])
+    @patch('weatherapp.api_clients.openweather.fetch_city_suggestions')
+    def test_autocomplete_error_handling(self, mock_fetch):
+        from .exceptions import WeatherAPIError
+        mock_fetch.side_effect = WeatherAPIError('Timeout.')
+        
+        response = self.client.get('/autocomplete/', {'q': 'Zzzzzzz'}, HTTP_HOST='127.0.0.1')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['error'], 'Unable to fetch suggestions.')
+
+    @patch('weatherapp.views.CITIES_DB', [
+        {'name': 'Kolkata', 'state': 'West Bengal', 'country': 'IN', 'pop': 98},
+        {'name': 'Kolhapur', 'state': 'Maharashtra', 'country': 'IN', 'pop': 78},
+        {'name': 'Kollam', 'state': 'Kerala', 'country': 'IN', 'pop': 22},
+        {'name': 'Kolar', 'state': 'Karnataka', 'country': 'IN', 'pop': 20},
+        {'name': 'Kolhapur District', 'state': 'Maharashtra', 'country': 'IN', 'pop': 18},
+        {'name': 'Kollam Beach', 'state': 'Kerala', 'country': 'IN', 'pop': 17},
+        {'name': 'Kolar Gold Fields', 'state': 'Karnataka', 'country': 'IN', 'pop': 16},
+        {'name': 'Kolkata Port', 'state': 'West Bengal', 'country': 'IN', 'pop': 15},
+        {'name': 'Kolhapur Town', 'state': 'Maharashtra', 'country': 'IN', 'pop': 14},
+    ])
+    @patch('weatherapp.api_clients.openweather.fetch_city_suggestions')
+    def test_autocomplete_local_supplement(self, mock_fetch):
+        mock_fetch.return_value = [
+            {'name': 'Kolkata', 'state': 'West Bengal', 'country': 'IN'}
+        ]
+        
+        response = self.client.get('/autocomplete/', {'q': 'Kol'}, HTTP_HOST='127.0.0.1')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        
+        self.assertEqual(len(data), 8)
+        self.assertEqual(data[0]['city'], 'Kolkata')
+        self.assertEqual(data[1]['city'], 'Kolhapur')
+
+

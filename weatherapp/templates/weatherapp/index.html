@@ -50,7 +50,7 @@
                 name="city"
                 placeholder="Search city..."
                 value="{{ city_input }}"
-                autocomplete="address-level2"
+                autocomplete="off"
               >
               <button type="button" class="btn-geo" id="geo-button" aria-label="Use current location" title="Use current location">
                 <span class="sr-only">Use Location</span>
@@ -59,6 +59,7 @@
                   <circle cx="12" cy="10" r="3"/>
                 </svg>
               </button>
+              <ul class="autocomplete-dropdown" id="autocomplete-list" role="listbox" aria-label="City suggestions"></ul>
             </div>
             <button type="submit" class="btn-search" id="search-button">
               <span class="btn-text">Search</span>

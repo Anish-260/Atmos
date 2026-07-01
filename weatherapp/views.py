@@ -186,3 +186,190 @@ def error_404(request, exception=None):
 def error_500(request):
     """Render a friendly server-error page."""
     return render(request, 'weatherapp/500.html', status=500)
+
+
+COUNTRY_NAMES = {
+    "AF": "Afghanistan", "AX": "Åland Islands", "AL": "Albania", "DZ": "Algeria", "AS": "American Samoa",
+    "AD": "Andorra", "AO": "Angola", "AI": "Anguilla", "AQ": "Antarctica", "AG": "Antigua and Barbuda",
+    "AR": "Argentina", "AM": "Armenia", "AW": "Aruba", "AU": "Australia", "AT": "Austria", "AZ": "Azerbaijan",
+    "BS": "Bahamas", "BH": "Bahrain", "BD": "Bangladesh", "BB": "Barbados", "BY": "Belarus", "BE": "Belgium",
+    "BZ": "Belize", "BJ": "Benin", "BM": "Bermuda", "BT": "Bhutan", "BO": "Bolivia", "BQ": "Bonaire",
+    "BA": "Bosnia and Herzegovina", "BW": "Botswana", "BV": "Bouvet Island", "BR": "Brazil",
+    "IO": "British Indian Ocean Territory", "BN": "Brunei", "BG": "Bulgaria", "BF": "Burkina Faso",
+    "BI": "Burundi", "CV": "Cabo Verde", "KH": "Cambodia", "CM": "Cameroon", "CA": "Canada", "KY": "Cayman Islands",
+    "CF": "Central African Republic", "TD": "Chad", "CL": "Chile", "CN": "China", "CX": "Christmas Island",
+    "CC": "Cocos (Keeling) Islands", "CO": "Colombia", "KM": "Comoros", "CD": "Congo (DRC)", "CG": "Congo (Republic)",
+    "CK": "Cook Islands", "CR": "Costa Rica", "CI": "Côte d'Ivoire", "HR": "Croatia", "CU": "Cuba", "CW": "Curaçao",
+    "CY": "Cyprus", "CZ": "Czechia", "DK": "Denmark", "DJ": "Djibouti", "DM": "Dominica", "DO": "Dominican Republic",
+    "EC": "Ecuador", "EG": "Egypt", "SV": "El Salvador", "GQ": "Equatorial Guinea", "ER": "Eritrea", "EE": "Estonia",
+    "SZ": "Eswatini", "ET": "Ethiopia", "FK": "Falkland Islands", "FO": "Faroe Islands", "FJ": "Fiji", "FI": "Finland",
+    "FR": "France", "GF": "French Guiana", "PF": "French Polynesia", "TF": "French Southern Territories",
+    "GA": "Gabon", "GM": "Gambia", "GE": "Georgia", "DE": "Germany", "GH": "Ghana", "GI": "Gibraltar", "GR": "Greece",
+    "GL": "Greenland", "GD": "Grenada", "GP": "Guadeloupe", "GU": "Guam", "GT": "Guatemala", "GG": "Guernsey",
+    "GN": "Guinea", "GW": "Guinea-Bissau", "GY": "Guyana", "HT": "Haiti", "HM": "Heard Island and McDonald Islands",
+    "VA": "Holy See", "HN": "Honduras", "HK": "Hong Kong", "HU": "Hungary", "IS": "Iceland", "IN": "India",
+    "ID": "Indonesia", "IR": "Iran", "IQ": "Iraq", "IE": "Ireland", "IM": "Isle of Man", "IL": "Israel", "IT": "Italy",
+    "JM": "Jamaica", "JP": "Japan", "JE": "Jersey", "JO": "Jordan", "KZ": "Kazakhstan", "KE": "Kenya", "KI": "Kiribati",
+    "KP": "North Korea", "KR": "South Korea", "KW": "Kuwait", "KG": "Kyrgyzstan", "LA": "Laos", "LV": "Latvia",
+    "LB": "Lebanon", "LS": "Lesotho", "LR": "Liberia", "LY": "Libya", "LI": "Liechtenstein", "LT": "Lithuania",
+    "LU": "Luxembourg", "MO": "Macao", "MG": "Madagascar", "MW": "Malawi", "MY": "Malaysia", "MV": "Maldives",
+    "ML": "Mali", "MT": "Malta", "MH": "Marshall Islands", "MQ": "Martinique", "MR": "Mauritania", "MU": "Mauritius",
+    "YT": "Mayotte", "MX": "Mexico", "FM": "Micronesia", "MD": "Moldova", "MC": "Monaco", "MN": "Mongolia",
+    "ME": "Montenegro", "MS": "Montserrat", "MA": "Morocco", "MZ": "Mozambique", "MM": "Myanmar", "NA": "Namibia",
+    "NR": "Nauru", "NP": "Nepal", "NL": "Netherlands", "NC": "New Caledonia", "NZ": "New Zealand", "NI": "Nicaragua",
+    "NE": "Niger", "NG": "Nigeria", "NU": "Niue", "NF": "Norfolk Island", "MP": "Northern Mariana Islands",
+    "NO": "Norway", "OM": "Oman", "PK": "Pakistan", "PW": "Palau", "PS": "Palestine", "PA": "Panama",
+    "PG": "Papua New Guinea", "PY": "Paraguay", "PE": "Peru", "PH": "Philippines", "PN": "Pitcairn", "PL": "Poland",
+    "PT": "Portugal", "PR": "Puerto Rico", "QA": "Qatar", "RE": "Réunion", "RO": "Romania", "RU": "Russia",
+    "RW": "Rwanda", "BL": "Saint Barthélemy", "SH": "Saint Helena", "KN": "Saint Kitts and Nevis", "LC": "Saint Lucia",
+    "MF": "Saint Martin", "PM": "Saint Pierre and Miquelon", "VC": "Saint Vincent and the Grenadines",
+    "WS": "Samoa", "SM": "San Marino", "ST": "São Tomé and Príncipe", "SA": "Saudi Arabia", "SN": "Senegal",
+    "RS": "Serbia", "SC": "Seychelles", "SL": "Sierra Leone", "SG": "Singapore", "SX": "Sint Maarten",
+    "SK": "Slovakia", "SI": "Slovenia", "SB": "Solomon Islands", "SO": "Somalia", "ZA": "South Africa",
+    "GS": "South Georgia and the South Sandwich Islands", "SS": "South Sudan", "ES": "Spain", "LK": "Sri Lanka",
+    "SD": "Sudan", "SR": "Suriname", "SJ": "Svalbard and Jan Mayen", "SE": "Sweden", "CH": "Switzerland",
+    "SY": "Syria", "TW": "Taiwan", "TJ": "Tajikistan", "TZ": "Tanzania", "TH": "Thailand", "TL": "Timor-Leste",
+    "TG": "Togo", "TK": "Tokelau", "TO": "Tonga", "TT": "Trinidad and Tobago", "TN": "Tunisia", "TR": "Türkiye",
+    "TM": "Turkmenistan", "TC": "Turks and Caicos Islands", "TV": "Tuvalu", "UG": "Uganda", "UA": "Ukraine",
+    "AE": "United Arab Emirates", "GB": "UK", "US": "USA", "UM": "US Minor Outlying Islands", "UY": "Uruguay",
+    "UZ": "Uzbekistan", "VU": "Vanuatu", "VE": "Venezuela", "VN": "Vietnam", "VG": "British Virgin Islands",
+    "VI": "US Virgin Islands", "WF": "Wallis and Futuna", "EH": "Western Sahara", "YE": "Yemen", "ZM": "Zambia",
+    "ZW": "Zimbabwe"
+}
+
+from django.http import JsonResponse
+from .api_clients import openweather
+from .logger import logger
+from .city_db import CITIES_DB
+
+def autocomplete(request):
+    """Geocoding API autocomplete endpoint supplemented by local database."""
+    query = request.GET.get('q', '').strip()
+    if len(query) < 1:
+        return JsonResponse([], safe=False)
+
+    # 0. Handle 1-character query purely locally to avoid heavy API load
+    if len(query) == 1:
+        query_lower = query.lower()
+        local_matches = []
+        for city in CITIES_DB:
+            if query_lower in city['name'].lower():
+                local_matches.append(city)
+
+        # Sort: prefix match first, then pop desc
+        def get_sort_key(c):
+            name_lower = c['name'].lower()
+            starts_with = 0 if name_lower.startswith(query_lower) else 1
+            return (starts_with, -c['pop'], c['name'])
+
+        local_matches.sort(key=get_sort_key)
+
+        suggestions = []
+        for item in local_matches[:8]:
+            city_name = item['name']
+            country_code = item['country']
+            state = item['state']
+            country_name = COUNTRY_NAMES.get(country_code.upper(), country_code)
+
+            if state:
+                region = f"{state}, {country_name}"
+            else:
+                region = country_name
+
+            search_name = f"{city_name},{country_code.upper()}"
+            suggestions.append({
+                'city': city_name,
+                'state': state,
+                'country_code': country_code,
+                'country_name': country_name,
+                'region': region,
+                'search_name': search_name,
+            })
+        return JsonResponse(suggestions, safe=False)
+
+    api_failed = False
+    api_network_error = False
+    suggestions = []
+
+    # 1. Attempt API query first
+    try:
+        results = openweather.fetch_city_suggestions(query, limit=8)
+        for item in results:
+            city = item.get('name', '')
+            state = item.get('state', '')
+            country_code = item.get('country', '')
+            country_name = COUNTRY_NAMES.get(country_code.upper(), country_code)
+
+            if state:
+                region = f"{state}, {country_name}"
+            else:
+                region = country_name
+
+            search_name = f"{city},{country_code.upper()}"
+            suggestions.append({
+                'city': city,
+                'state': state,
+                'country_code': country_code,
+                'country_name': country_name,
+                'region': region,
+                'search_name': search_name,
+            })
+    except Exception as exc:
+        logger.warning("Autocomplete API failure: %s", exc)
+        api_failed = True
+        if "connection" in str(exc).lower() or "timeout" in str(exc).lower() or "connect" in str(exc).lower():
+            api_network_error = True
+
+    # 2. Supplement from local database if we have fewer than 8 results
+    if len(suggestions) < 8:
+        query_lower = query.lower()
+        local_matches = []
+        for city in CITIES_DB:
+            if query_lower in city['name'].lower():
+                local_matches.append(city)
+
+        # Sort: prefix match first, then pop desc
+        def get_sort_key(c):
+            name_lower = c['name'].lower()
+            starts_with = 0 if name_lower.startswith(query_lower) else 1
+            return (starts_with, -c['pop'], c['name'])
+
+        local_matches.sort(key=get_sort_key)
+
+        seen_keys = {(s['city'].lower(), s['country_code'].lower()) for s in suggestions}
+        for item in local_matches:
+            city_name = item['name']
+            country_code = item['country']
+            key = (city_name.lower(), country_code.lower())
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+
+            state = item['state']
+            country_name = COUNTRY_NAMES.get(country_code.upper(), country_code)
+
+            if state:
+                region = f"{state}, {country_name}"
+            else:
+                region = country_name
+
+            search_name = f"{city_name},{country_code.upper()}"
+            suggestions.append({
+                'city': city_name,
+                'state': state,
+                'country_code': country_code,
+                'country_name': country_name,
+                'region': region,
+                'search_name': search_name,
+            })
+            if len(suggestions) >= 8:
+                break
+
+    # 3. Check if we ended up with no suggestions and handle errors
+    if not suggestions:
+        if api_network_error:
+            return JsonResponse({'error': 'Unable to fetch suggestions.'}, status=200)
+        else:
+            return JsonResponse({'error': 'No cities found.'}, status=200)
+
+    return JsonResponse(suggestions[:8], safe=False)

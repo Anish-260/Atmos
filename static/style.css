@@ -291,9 +291,98 @@ button {
 }
 
 .search-autocomplete-wrapper {
+  position: relative;
   display: grid;
   align-items: center;
   min-width: 0;
+}
+
+/* Autocomplete Dropdown List */
+.autocomplete-dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  width: 100%;
+  background: var(--panel-strong);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px var(--shadow);
+  z-index: 1000;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 270px;
+  overflow-y: auto;
+  display: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.autocomplete-dropdown.show {
+  display: block;
+}
+
+.autocomplete-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  user-select: none;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.autocomplete-item:last-child {
+  border-bottom: 0;
+}
+
+.autocomplete-item.highlighted,
+.autocomplete-item:hover {
+  background-color: rgba(15, 118, 110, 0.08);
+}
+
+:root[data-theme="dark"] .autocomplete-item.highlighted,
+:root[data-theme="dark"] .autocomplete-item:hover {
+  background-color: rgba(94, 234, 212, 0.12);
+}
+
+.autocomplete-item .pin-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.suggestion-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.suggestion-city {
+  font-weight: 500;
+  font-size: var(--font-size-label);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-region {
+  font-size: var(--font-size-metadata);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.autocomplete-message {
+  padding: var(--space-md);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--font-size-label);
 }
 
 .search-autocomplete-wrapper input {
