@@ -20,7 +20,7 @@ CITIES_DB = [
     {'name': 'Ranchi', 'state': 'Jharkhand', 'country': 'IN', 'pop': 85},
     {'name': 'Bhubaneswar', 'state': 'Odisha', 'country': 'IN', 'pop': 84},
     {'name': 'Bhopal', 'state': 'Madhya Pradesh', 'country': 'IN', 'pop': 83},
-    {'name': 'Indore', 'state': 'Madhya Pradesh', 'country': 'IN', 'pop': 82},
+    {'name': 'Kolkata', 'state': 'West Bengal', 'country': 'IN', 'pop': 98},
     {'name': 'Nagpur', 'state': 'Maharashtra', 'country': 'IN', 'pop': 81},
     {'name': 'Nashik', 'state': 'Maharashtra', 'country': 'IN', 'pop': 80},
     {'name': 'Aurangabad', 'state': 'Maharashtra', 'country': 'IN', 'pop': 79},

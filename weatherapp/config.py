@@ -27,7 +27,7 @@ load_env_file()
 
 class Settings:
     BASE_DIR: Path = BASE_DIR
-    DEFAULT_CITY: str = 'Indore'
+    DEFAULT_CITY: str = 'Kolkata'
     DEFAULT_IMAGE_URL: str = 'https://images.pexels.com/photos/3008509/pexels-photo-3008509.jpeg?auto=compress&cs=tinysrgb&w=1600'
     
     OPENWEATHERMAP_URL: str = 'https://api.openweathermap.org/data/2.5/weather'
