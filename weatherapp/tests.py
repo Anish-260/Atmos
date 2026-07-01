@@ -437,3 +437,68 @@ class AutocompleteTests(TestCase):
         self.assertEqual(data[1]['city'], 'Kolhapur')
 
 
+class FavouriteToggleTests(TestCase):
+    @patch('weatherapp.views.build_weather_dashboard')
+    def test_toggle_favourite_add_new(self, mock_dashboard):
+        mock_dashboard.return_value = dashboard_payload(city='Kolkata')
+        
+        response = self.client.post('/', {
+            'action': 'toggle_favourite',
+            'city': 'Kolkata,IN',
+            'button_text': '♡ Save Favourite'
+        }, HTTP_X_REQUESTED_WITH='XMLHttpRequest', HTTP_HOST='127.0.0.1')
+        
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['is_favourite'])
+        self.assertIn('Kolkata,IN', data['favourite_cities'])
+        self.assertTrue(data['show_alert'])
+        self.assertEqual(data['alert_message'], 'Added Kolkata,IN to favourites.')
+        self.assertEqual(data['alert_type'], 'success')
+
+    @patch('weatherapp.views.build_weather_dashboard')
+    def test_toggle_favourite_already_saved(self, mock_dashboard):
+        mock_dashboard.return_value = dashboard_payload(city='Kolkata')
+        
+        session = self.client.session
+        session[preferences.FAVOURITES_KEY] = ['Kolkata,IN']
+        session.save()
+        
+        response = self.client.post('/', {
+            'action': 'toggle_favourite',
+            'city': 'Kolkata,IN',
+            'button_text': '♡ Save Favourite'
+        }, HTTP_X_REQUESTED_WITH='XMLHttpRequest', HTTP_HOST='127.0.0.1')
+        
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['is_favourite'])
+        self.assertEqual(data['favourite_cities'], ['Kolkata,IN'])
+        self.assertTrue(data['show_alert'])
+        self.assertEqual(data['alert_message'], 'Already added to favourites.')
+        self.assertEqual(data['alert_type'], 'info')
+
+    @patch('weatherapp.views.build_weather_dashboard')
+    def test_toggle_favourite_remove(self, mock_dashboard):
+        mock_dashboard.return_value = dashboard_payload(city='Kolkata')
+        
+        session = self.client.session
+        session[preferences.FAVOURITES_KEY] = ['Kolkata,IN']
+        session.save()
+        
+        response = self.client.post('/', {
+            'action': 'toggle_favourite',
+            'city': 'Kolkata,IN',
+            'button_text': '❤️ Saved'
+        }, HTTP_X_REQUESTED_WITH='XMLHttpRequest', HTTP_HOST='127.0.0.1')
+        
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertFalse(data['is_favourite'])
+        self.assertNotIn('Kolkata,IN', data['favourite_cities'])
+        self.assertTrue(data['show_alert'])
+        self.assertEqual(data['alert_message'], 'Removed Kolkata,IN from favourites.')
+        self.assertEqual(data['alert_type'], 'info')
+
+
+

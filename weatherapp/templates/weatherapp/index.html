@@ -140,7 +140,7 @@
                   <input type="hidden" name="action" value="toggle_favourite">
                   <input type="hidden" name="city" id="fav-city-input" value="{{ city_input }}">
                   <input type="hidden" name="unit" value="{{ unit }}">
-                  <button id="favorite-toggle-btn" class="btn compact" type="submit">{% if is_favourite %}Remove Favourite{% else %}Save Favourite{% endif %}</button>
+                  <button id="favorite-toggle-btn" class="btn compact" type="submit">{% if is_favourite %}❤️ Saved{% else %}♡ Save Favourite{% endif %}</button>
                 </form>
               </div>
             </div>
@@ -418,6 +418,8 @@
 
         {% if error_message %}
           <div class="message error" role="alert">{{ error_message }}</div>
+        {% elif show_alert and alert_message %}
+          <div class="message {{ alert_type|default:'info' }}" role="alert">{{ alert_message }}</div>
         {% endif %}
 
         <div class="saved-cities">

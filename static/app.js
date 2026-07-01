@@ -660,7 +660,7 @@
 
     const favButton = document.getElementById('favorite-toggle-btn');
     if (favButton) {
-      favButton.textContent = data.is_favourite ? 'Remove Favourite' : 'Save Favourite';
+      favButton.textContent = data.is_favourite ? '❤️ Saved' : '♡ Save Favourite';
     }
 
     document.getElementById('insight-rain').textContent = `${data.environmental.rain_probability}%`;
@@ -845,7 +845,7 @@
         }
 
         if (data.error_message) {
-          showErrorMessage(data.error_message);
+          showFlashMessage(data.error_message, 'error');
           if (skeletonGrid) skeletonGrid.classList.add('hidden');
           if (dashboardContent) dashboardContent.classList.remove('hidden');
         } else {
@@ -864,7 +864,7 @@
           console.log(`Search response ignored. Request number: ${currentRequestNum}`);
           return;
         }
-        showErrorMessage(err.message || 'Check your internet connection.');
+        showFlashMessage(err.message || 'Check your internet connection.', 'error');
         if (skeletonGrid) skeletonGrid.classList.add('hidden');
         if (dashboardContent) dashboardContent.classList.remove('hidden');
       });
@@ -872,6 +872,11 @@
 
   function toggleFavouriteAjax(formElement) {
     const formData = new FormData(formElement);
+    const btn = formElement.querySelector('#favorite-toggle-btn');
+    if (btn) {
+      formData.append('button_text', btn.textContent.trim());
+      btn.disabled = true;
+    }
     
     fetch('/', {
       method: 'POST',
@@ -881,6 +886,7 @@
       }
     })
       .then(response => {
+        if (btn) btn.disabled = false;
         if (!response.ok) throw new Error();
         return response.json();
       })
@@ -888,24 +894,33 @@
         if (!data.error_message) {
           const favButton = document.getElementById('favorite-toggle-btn');
           if (favButton) {
-            favButton.textContent = data.is_favourite ? 'Remove Favourite' : 'Save Favourite';
+            favButton.textContent = data.is_favourite ? '❤️ Saved' : '♡ Save Favourite';
           }
           const csrfToken = getCsrfToken();
           updateChipRow('favorites-chip-row', data.favourite_cities, csrfToken, data.unit);
+          
+          if (data.show_alert && data.alert_message) {
+            showFlashMessage(data.alert_message, data.alert_type || 'info');
+          }
+        } else {
+          showFlashMessage(data.error_message, 'error');
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (btn) btn.disabled = false;
+        showFlashMessage('Network connection failed.', 'error');
+      });
   }
 
-  function showErrorMessage(message) {
+  function showFlashMessage(message, type = 'error') {
     const controlPanel = document.querySelector('.control-panel');
     if (!controlPanel) return;
 
-    const oldMsg = controlPanel.querySelector('.message.error');
-    if (oldMsg) oldMsg.remove();
+    const oldMsgs = controlPanel.querySelectorAll('.message');
+    oldMsgs.forEach(el => el.remove());
 
     const msgDiv = document.createElement('div');
-    msgDiv.className = 'message error';
+    msgDiv.className = `message ${type}`;
     msgDiv.role = 'alert';
     msgDiv.textContent = message;
 
@@ -927,7 +942,7 @@
       e.preventDefault();
       const city = document.getElementById('city-input').value.trim();
       if (!city) {
-        showErrorMessage('Please enter a city name.');
+        showFlashMessage('Please enter a city name.', 'error');
         return;
       }
       fetchWeatherData({ city: city, unit: currentUnit });
@@ -1013,7 +1028,7 @@
       e.preventDefault();
       
       if (!navigator.geolocation) {
-        showErrorMessage('Geolocation is not supported by this browser.');
+        showFlashMessage('Geolocation is not supported by this browser.', 'error');
         return;
       }
 
@@ -1026,7 +1041,7 @@
         },
         function () {
           setLoading(false);
-          showErrorMessage('Location unavailable. Please search by city name.');
+          showFlashMessage('Location unavailable. Please search by city name.', 'error');
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
       );

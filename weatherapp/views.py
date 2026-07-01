@@ -72,6 +72,7 @@ def base_context(request, unit: str, error_message: str = '') -> Dict[str, Any]:
         ],
         'show_alert': False,
         'alert_message': '',
+        'alert_type': 'info',
     }
 
 
@@ -119,11 +120,47 @@ def resolve_dashboard(request, unit: str) -> Dict[str, Any]:
     except CityValidationError as exc:
         return base_context(request, unit, str(exc))
 
+    show_alert = False
+    alert_message = ''
+    alert_type = 'info'
+
     if request.method == 'POST' and action == 'toggle_favourite':
-        preferences.toggle_favourite(request.session, city_query)
+        button_text = request.POST.get('button_text', '').strip()
+        is_already_fav = preferences.is_favourite(request.session, city_query)
+
+        if "Saved" in button_text or "Remove" in button_text:
+            if is_already_fav:
+                preferences.toggle_favourite(request.session, city_query)
+            alert_message = f"Removed {city_query} from favourites."
+            show_alert = True
+            alert_type = 'info'
+        elif "Save" in button_text:
+            if is_already_fav:
+                alert_message = "Already added to favourites."
+                show_alert = True
+                alert_type = 'info'
+            else:
+                preferences.toggle_favourite(request.session, city_query)
+                alert_message = f"Added {city_query} to favourites."
+                show_alert = True
+                alert_type = 'success'
+        else:
+            is_added = preferences.toggle_favourite(request.session, city_query)
+            if is_added:
+                alert_message = f"Added {city_query} to favourites."
+                alert_type = 'success'
+            else:
+                alert_message = f"Removed {city_query} from favourites."
+                alert_type = 'info'
+            show_alert = True
 
     dashboard = build_weather_dashboard(unit=unit, city_query=city_query)
-    return success_context(request, dashboard, city_query, unit)
+    context = success_context(request, dashboard, city_query, unit)
+    if show_alert:
+        context['show_alert'] = True
+        context['alert_message'] = alert_message
+        context['alert_type'] = alert_type
+    return context
 
 
 def serialize_context(context: Dict[str, Any]) -> Dict[str, Any]:

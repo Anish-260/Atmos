@@ -676,6 +676,28 @@ button {
   color: #fecdd3;
 }
 
+.message.success {
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  background: rgba(240, 253, 250, 0.86);
+  color: #065f46;
+}
+
+:root[data-theme="dark"] .message.success {
+  background: rgba(6, 95, 70, 0.22);
+  color: #a7f3d0;
+}
+
+.message.info {
+  border: 1px solid rgba(37, 99, 235, 0.32);
+  background: rgba(239, 246, 255, 0.86);
+  color: #1e40af;
+}
+
+:root[data-theme="dark"] .message.info {
+  background: rgba(30, 64, 175, 0.22);
+  color: #bfdbfe;
+}
+
 .saved-cities {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -690,10 +712,17 @@ button {
 
 .chip {
   min-height: 34px;
-  padding: 0 12px;
+  padding: 6px 12px;
   border: 1px solid var(--stroke);
   background: rgba(255, 255, 255, 0.22);
   color: var(--ink);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .empty-chip {
