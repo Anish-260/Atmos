@@ -660,7 +660,7 @@
 
     const favButton = document.getElementById('favorite-toggle-btn');
     if (favButton) {
-      favButton.textContent = data.is_favorite ? 'Remove Favorite' : 'Save Favorite';
+      favButton.textContent = data.is_favourite ? 'Remove Favourite' : 'Save Favourite';
     }
 
     document.getElementById('insight-rain').textContent = `${data.environmental.rain_probability}%`;
@@ -736,7 +736,7 @@
     }
 
     const csrfToken = getCsrfToken();
-    updateChipRow('favorites-chip-row', data.favorite_cities, csrfToken, data.unit);
+    updateChipRow('favorites-chip-row', data.favourite_cities, csrfToken, data.unit);
     updateChipRow('recent-chip-row', data.recent_searches, csrfToken, data.unit);
 
     const unitButtons = document.querySelectorAll('.segmented button');
@@ -791,7 +791,7 @@
     if (!chipContainer) return;
 
     if (!list || !list.length) {
-      chipContainer.innerHTML = `<span class="empty-chip">${containerId.includes('favorites') ? 'No favorites yet' : 'Searches appear here'}</span>`;
+      chipContainer.innerHTML = `<span class="empty-chip">${containerId.includes('favorites') ? 'No favourites yet' : 'Searches appear here'}</span>`;
       return;
     }
 
@@ -870,7 +870,7 @@
       });
   }
 
-  function toggleFavoriteAjax(formElement) {
+  function toggleFavouriteAjax(formElement) {
     const formData = new FormData(formElement);
     
     fetch('/', {
@@ -888,10 +888,10 @@
         if (!data.error_message) {
           const favButton = document.getElementById('favorite-toggle-btn');
           if (favButton) {
-            favButton.textContent = data.is_favorite ? 'Remove Favorite' : 'Save Favorite';
+            favButton.textContent = data.is_favourite ? 'Remove Favourite' : 'Save Favourite';
           }
           const csrfToken = getCsrfToken();
-          updateChipRow('favorites-chip-row', data.favorite_cities, csrfToken, data.unit);
+          updateChipRow('favorites-chip-row', data.favourite_cities, csrfToken, data.unit);
         }
       })
       .catch(() => {});
@@ -939,7 +939,7 @@
     }
     else if (formEl.id === 'favorite-toggle-form') {
       e.preventDefault();
-      toggleFavoriteAjax(formEl);
+      toggleFavouriteAjax(formEl);
     }
   });
 

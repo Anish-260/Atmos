@@ -2,11 +2,11 @@ from typing import Any, Dict, List
 
 
 RECENT_KEY = 'weather_recent_searches'
-FAVORITES_KEY = 'weather_favorite_cities'
+FAVOURITES_KEY = 'weather_favourite_cities'
 LAST_CITY_KEY = 'weather_last_city'
 UNIT_KEY = 'weather_unit'
 MAX_RECENT_SEARCHES = 6
-MAX_FAVORITES = 10
+MAX_FAVOURITES = 10
 
 
 def session_list(session: Dict[str, Any], key: str) -> List[str]:
@@ -34,24 +34,24 @@ def add_recent_search(session: Dict[str, Any], city_query: str) -> None:
     session.modified = True
 
 
-def toggle_favorite(session: Dict[str, Any], city_query: str) -> bool:
-    """Toggle a favorite city and return True when it is now favorited."""
-    favorites = session_list(session, FAVORITES_KEY)
-    matching = [city for city in favorites if city.lower() == city_query.lower()]
+def toggle_favourite(session: Dict[str, Any], city_query: str) -> bool:
+    """Toggle a favourite city and return True when it is now favourited."""
+    favourites = session_list(session, FAVOURITES_KEY)
+    matching = [city for city in favourites if city.lower() == city_query.lower()]
     if matching:
-        session[FAVORITES_KEY] = [city for city in favorites if city.lower() != city_query.lower()]
+        session[FAVOURITES_KEY] = [city for city in favourites if city.lower() != city_query.lower()]
         session.modified = True
         return False
 
-    favorites.insert(0, city_query)
-    session[FAVORITES_KEY] = favorites[:MAX_FAVORITES]
+    favourites.insert(0, city_query)
+    session[FAVOURITES_KEY] = favourites[:MAX_FAVOURITES]
     session.modified = True
     return True
 
 
-def is_favorite(session: Dict[str, Any], city_query: str) -> bool:
-    """Return whether a city is currently favorited."""
-    return any(city.lower() == city_query.lower() for city in session_list(session, FAVORITES_KEY))
+def is_favourite(session: Dict[str, Any], city_query: str) -> bool:
+    """Return whether a city is currently favourited."""
+    return any(city.lower() == city_query.lower() for city in session_list(session, FAVOURITES_KEY))
 
 
 def set_unit(session: Dict[str, Any], unit: str) -> None:

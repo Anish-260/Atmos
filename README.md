@@ -1,6 +1,14 @@
 # Atmos — Premium Weather Dashboard
 
-A premium, commercial-quality weather application. Combines real-time weather data, interactive mapping, AI-generated insights, and glassmorphism design into a single Django-powered dashboard.
+A premium, commercial-quality weather application. Combines real-time weather data, interactive mapping, AI-generated insights, and glassmorphism design intoYou are a senior full-stack Django developer. Analyze the entire project before making changes. Do not introduce regressions. Maintain existing UI/UX while improving functionality.
+
+Issues to Fix
+1. Fix Spelling Error
+Locate every occurrence of "Favourite".
+Correct any incorrect spelling (e.g., "Favouite", "Favoruite", etc.).
+Use one spelling consistently throughout the application.
+If targeting an international audience, use "Favourite" (British English).
+If targeting US English, use "Favorite" consistently. a single Django-powered dashboard.
 
 ---
 
@@ -244,8 +252,8 @@ A single self-contained IIFE with no framework or build tooling:
 - [ ] **Search-radius circle overlay** — Draw a configurable radius ring around the city marker
 - [ ] **iOS safe-area support** — Apply `env(safe-area-inset-bottom)` padding to fullscreen map for iPhone home-indicator clearance
 
-### Favorites & Personalisation
-- [ ] **Favorites toggle via XHR** — Convert the heart button from a page-reload POST to an in-place XHR update, matching the search interaction model
+### Favourites & Personalisation
+- [ ] **Favourites toggle via XHR** — Convert the heart button from a page-reload POST to an in-place XHR update, matching the search interaction model
 - [ ] **Multi-city dashboard** — Render a compact summary widget for each saved favourite city on the landing page
 - [ ] **Map layer memory** — Persist the last active weather layer in `localStorage` and restore it on next visit
 

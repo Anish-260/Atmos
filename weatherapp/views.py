@@ -49,7 +49,7 @@ def map_tile_urls(map_data: Dict[str, Any]) -> Dict[str, Any]:
 def base_context(request, unit: str, error_message: str = '') -> Dict[str, Any]:
     """Build context shared by success and error states."""
     recent = preferences.session_list(request.session, preferences.RECENT_KEY)
-    favorites = preferences.session_list(request.session, preferences.FAVORITES_KEY)
+    favourites = preferences.session_list(request.session, preferences.FAVOURITES_KEY)
     return {
         'error_message': error_message,
         'image_url': DEFAULT_IMAGE_URL,
@@ -62,8 +62,8 @@ def base_context(request, unit: str, error_message: str = '') -> Dict[str, Any]:
         'charts': {},
         'map': {},
         'recent_searches': recent,
-        'favorite_cities': favorites,
-        'is_favorite': False,
+        'favourite_cities': favourites,
+        'is_favourite': False,
         'unit': unit,
         'unit_labels': unit_labels(unit),
         'unit_options': [
@@ -84,9 +84,9 @@ def success_context(request, dashboard: Dict[str, Any], city_query: str, unit: s
     context.update(dashboard)
     context['city_input'] = city_query
     context['map'] = map_tile_urls(dashboard.get('map', {}))
-    context['is_favorite'] = preferences.is_favorite(request.session, city_query)
+    context['is_favourite'] = preferences.is_favourite(request.session, city_query)
     context['recent_searches'] = preferences.session_list(request.session, preferences.RECENT_KEY)
-    context['favorite_cities'] = preferences.session_list(request.session, preferences.FAVORITES_KEY)
+    context['favourite_cities'] = preferences.session_list(request.session, preferences.FAVOURITES_KEY)
     return context
 
 
@@ -119,8 +119,8 @@ def resolve_dashboard(request, unit: str) -> Dict[str, Any]:
     except CityValidationError as exc:
         return base_context(request, unit, str(exc))
 
-    if request.method == 'POST' and action == 'toggle_favorite':
-        preferences.toggle_favorite(request.session, city_query)
+    if request.method == 'POST' and action == 'toggle_favourite':
+        preferences.toggle_favourite(request.session, city_query)
 
     dashboard = build_weather_dashboard(unit=unit, city_query=city_query)
     return success_context(request, dashboard, city_query, unit)

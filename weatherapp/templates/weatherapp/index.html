@@ -136,10 +136,10 @@
               <div class="weather-hero-actions">
                 <form method="POST" id="favorite-toggle-form">
                   {% csrf_token %}
-                  <input type="hidden" name="action" value="toggle_favorite">
+                  <input type="hidden" name="action" value="toggle_favourite">
                   <input type="hidden" name="city" id="fav-city-input" value="{{ city_input }}">
                   <input type="hidden" name="unit" value="{{ unit }}">
-                  <button id="favorite-toggle-btn" class="btn compact" type="submit">{% if is_favorite %}Remove Favorite{% else %}Save Favorite{% endif %}</button>
+                  <button id="favorite-toggle-btn" class="btn compact" type="submit">{% if is_favourite %}Remove Favourite{% else %}Save Favourite{% endif %}</button>
                 </form>
               </div>
             </div>
@@ -411,7 +411,7 @@
         {{ charts|json_script:"chart-data" }}
       </section>
 
-      <!-- 7. Favorites & Recent Searches Section -->
+      <!-- 7. Favourites & Recent Searches Section -->
       <section class="control-panel" aria-label="Saved cities">
         <p class="loading-message" id="loading-message" role="status" aria-live="polite">Fetching weather...</p>
 
@@ -420,11 +420,11 @@
         {% endif %}
 
         <div class="saved-cities">
-          <!-- Favorites Widget -->
-          <article class="widget-card favorites-widget">
-            <span>Favorite Cities</span>
+          <!-- Favourites Widget -->
+          <article class="widget-card favourites-widget">
+            <span>Favourite Cities</span>
             <div id="favorites-chip-row" class="chip-row">
-              {% for city in favorite_cities %}
+              {% for city in favourite_cities %}
                 <form method="POST" class="chip-form">
                   {% csrf_token %}
                   <input type="hidden" name="selected_city" value="{{ city }}">
@@ -432,7 +432,7 @@
                   <button class="chip" type="submit">{{ city }}</button>
                 </form>
               {% empty %}
-                <span class="empty-chip">No favorites yet</span>
+                <span class="empty-chip">No favourites yet</span>
               {% endfor %}
             </div>
           </article>

@@ -1301,13 +1301,13 @@ button {
 }
 
 .widget-card.searches-widget,
-.widget-card.favorites-widget {
+.widget-card.favourites-widget {
   grid-column: span 6;
   justify-content: flex-start;
 }
 
 .widget-card.searches-widget > span:first-child,
-.widget-card.favorites-widget > span:first-child {
+.widget-card.favourites-widget > span:first-child {
   margin-bottom: var(--space-sm);
 }
 

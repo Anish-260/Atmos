@@ -249,17 +249,17 @@ class WeatherAppTests(TestCase):
         self.assertEqual(content, b'png')
         self.assertEqual(content_type, 'image/png')
 
-    def test_preferences_track_recent_favorites_and_units(self):
+    def test_preferences_track_recent_favourites_and_units(self):
         session = self.client.session
         preferences.add_recent_search(session, 'London')
         preferences.add_recent_search(session, 'Paris')
         preferences.add_recent_search(session, 'London')
-        added = preferences.toggle_favorite(session, 'London')
+        added = preferences.toggle_favourite(session, 'London')
         preferences.set_unit(session, 'imperial')
 
         self.assertTrue(added)
         self.assertEqual(preferences.session_list(session, preferences.RECENT_KEY), ['London', 'Paris'])
-        self.assertTrue(preferences.is_favorite(session, 'London'))
+        self.assertTrue(preferences.is_favourite(session, 'London'))
         self.assertEqual(preferences.selected_unit(session), 'imperial')
 
     def test_pixabay_fallback_chooses_highest_quality_relevant_image(self):
@@ -307,11 +307,11 @@ class WeatherAppTests(TestCase):
         self.assertContains(response, 'Air Quality')
         self.assertContains(response, 'UV Index')
         self.assertContains(response, 'Weather Maps')
-        self.assertContains(response, 'Save Favorite')
+        self.assertContains(response, 'Save Favourite')
         self.assertContains(response, 'Use Location')
 
     @patch('weatherapp.views.build_weather_dashboard')
-    def test_favorites_recent_searches_and_unit_toggle_render(self, mock_dashboard):
+    def test_favourites_recent_searches_and_unit_toggle_render(self, mock_dashboard):
         mock_dashboard.return_value = dashboard_payload(unit='imperial')
 
         first = self.client.post('/', {'city': 'London', 'unit': 'imperial'}, HTTP_HOST='127.0.0.1')
