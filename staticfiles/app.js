@@ -1129,7 +1129,7 @@
     function fetchSuggestions(query) {
       const trimmedQuery = query.trim();
       
-      if (trimmedQuery.length < 2) {
+      if (trimmedQuery.length < 1) {
         hideDropdown();
         return;
       }
@@ -1196,7 +1196,7 @@
     cityInput.addEventListener('keydown', function (e) {
       const items = getItems();
       if (!autocompleteList.classList.contains('show') || items.length === 0) {
-        if (e.key === 'ArrowDown' && cityInput.value.trim().length >= 2) {
+        if (e.key === 'ArrowDown' && cityInput.value.trim().length >= 1) {
           fetchSuggestions(cityInput.value);
         }
         return;
@@ -1250,7 +1250,7 @@
     });
 
     cityInput.addEventListener('focus', function () {
-      if (cityInput.value.trim().length >= 2) {
+      if (cityInput.value.trim().length >= 1) {
         const items = getItems();
         if (items.length > 0) {
           showDropdown();
