@@ -238,18 +238,6 @@ python manage.py test weatherapp -v 2
 
 ------------------------------------------------------------------------
 
-# 📸 Screenshots
-
-> Replace these placeholders with your screenshots.
-
--   Dashboard
--   Current Weather
--   Interactive Map
--   AI Assistant
--   Mobile View
-
-------------------------------------------------------------------------
-
 # 🛣 Roadmap
 
 -   Animated Weather Radar
