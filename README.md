@@ -45,7 +45,7 @@ Analytics • Progressive Web App
 ```
 
 ------------------------------------------------------------------------
-[![roadmap.sh](https://roadmap.sh/card/tall/<your-public-id>?variant=dark)](https://roadmap.sh/projects/weather-api-wrapper-service)
+
 ## 📖 Overview
 
 Atmos is a production-ready Django weather dashboard that combines
@@ -284,7 +284,10 @@ Interested in AI, Machine Learning, Data Analytics, and Full-Stack
 Development.
 
 ------------------------------------------------------------------------
+## Project Reference
 
+https://roadmap.sh/projects/weather-api-wrapper-service
+-------------------------------------------------------------------------
 # ⭐ Support
 
 If you found this project useful:
